@@ -1,6 +1,6 @@
 # OpenCode Harness
 
-This directory is the stowable global OpenCode configuration. It provides a checkpointed delivery workflow with role-specific models and permissions, live ticket and documentation retrieval, and Git-backed project knowledge.
+This directory is the stowable global OpenCode configuration. It provides a checkpointed delivery workflow with role-specific models and permissions, live ticket and documentation retrieval, and local project knowledge.
 
 ## Install
 
@@ -27,32 +27,91 @@ Only the OpenAI provider is enabled. This prevents proprietary code or ticket da
 
 ## Configure A Repository
 
-Choose one tracker template from the repository root:
+Bootstrap a private OpenCode workspace without adding files to the repository's shared configuration:
 
 ```sh
-cp ~/.config/opencode/project-templates/opencode.linear.json ./opencode.json
-# or
-cp ~/.config/opencode/project-templates/opencode.jira.json ./opencode.json
+TEMPLATE="$HOME/.config/opencode/project-templates"
+ROOT="$(git rev-parse --show-toplevel)"
+LOCAL="$ROOT/.opencode-local"
+EXCLUDE="$(git rev-parse --git-path info/exclude)"
+
+test ! -e "$ROOT/AGENTS.md" || { echo "AGENTS.md already exists"; exit 1; }
+test ! -e "$ROOT/opencode.json" || { echo "opencode.json already exists"; exit 1; }
+test ! -e "$LOCAL" || { echo ".opencode-local already exists"; exit 1; }
+
+mkdir "$LOCAL"
+cp "$TEMPLATE/AGENTS.example.md" "$ROOT/AGENTS.md"
+cp -R "$TEMPLATE/knowledge" "$LOCAL/knowledge"
+
+mkdir -p "$(dirname "$EXCLUDE")"
+grep -qxF '/AGENTS.md' "$EXCLUDE" 2>/dev/null || \
+  printf '/AGENTS.md\n' >> "$EXCLUDE"
+grep -qxF '/opencode.json' "$EXCLUDE" 2>/dev/null || \
+  printf '/opencode.json\n' >> "$EXCLUDE"
+grep -qxF '/.opencode-local/' "$EXCLUDE" 2>/dev/null || \
+  printf '/.opencode-local/\n' >> "$EXCLUDE"
+```
+
+Choose one tracker configuration:
+
+```sh
+# Linear with OAuth
+cp "$TEMPLATE/opencode.linear.json" "$ROOT/opencode.json"
+
+# Linear with a workspace token
+# cp "$TEMPLATE/opencode.linear-token.json" "$ROOT/opencode.json"
+
+# Jira
+# cp "$TEMPLATE/opencode.jira.json" "$ROOT/opencode.json"
+```
+
+The resulting local-only structure is:
+
+```text
+AGENTS.md
+opencode.json
+.opencode-local/
+`-- knowledge/
+    |-- architecture/
+    |-- decisions/
+    |-- domain/
+    `-- operations/
+```
+
+OpenCode automatically loads root `AGENTS.md`. It contains concise project guidance and routing rules. Files under `.opencode-local/knowledge/` are read only when relevant, so they do not consume context on every request.
+
+Fill in the `TODO` values and confirm Git ignores the workspace:
+
+```sh
+${EDITOR:-vi} "$ROOT/AGENTS.md"
+git check-ignore -v "$ROOT/AGENTS.md" "$ROOT/opencode.json" "$LOCAL/knowledge/architecture/overview.md"
+git status --short
 ```
 
 For Linear, rename the template's `linear_workspace_slug` MCP key to a stable, unique name such as `linear_acme` or `linear_personal`. OpenCode stores MCP OAuth credentials by this server name. Reusing the same name in multiple repositories reuses the same local credential entry.
 
-If the repository already has `opencode.json`, merge the selected MCP entry instead of replacing the file.
+For the token template, provide `LINEAR_WORKSPACE_TOKEN` through an untracked shell-local file or secret manager. Do not write the token into `opencode.json`.
 
-Use `AGENTS.example.md` as a checklist, but merge it with existing repository instructions instead of overwriting them. Copy the `docs/` skeleton only when the repository does not already have a documentation convention.
+Start OpenCode from the project:
 
-Project knowledge is stored in the repository:
+```sh
+opencode
+```
 
-- `docs/architecture/` for current system structure
-- `docs/decisions/` for durable ADRs
-- `docs/domain/` for terminology and invariants
-- `docs/operations/` for runbooks
+OpenCode discovers root `AGENTS.md` and `opencode.json` automatically. The bootstrap refuses to overwrite either file because Git's local exclude cannot hide changes to a file that the repository already tracks.
+
+Local project knowledge is organized as follows:
+
+- `.opencode-local/knowledge/architecture/` for current system structure
+- `.opencode-local/knowledge/decisions/` for durable ADRs
+- `.opencode-local/knowledge/domain/` for terminology and invariants
+- `.opencode-local/knowledge/operations/` for runbooks
 
 OpenCode sessions are work history. They are not the canonical project knowledge base.
 
 ## Authenticate MCP Servers
 
-Run authentication from a repository whose `opencode.json` enables the selected tracker:
+Run authentication from the repository root:
 
 ```sh
 opencode mcp auth linear_acme
@@ -62,7 +121,7 @@ opencode mcp auth atlassian
 
 Replace `linear_acme` with the unique MCP name configured in that repository. A second folder can use `linear_personal` and authenticate independently. Only the MCP declared by the current repository is loaded into that OpenCode process.
 
-Unique names isolate OpenCode's stored credentials, but Linear determines the authorization scope. For strict workspace isolation, use separate Linear accounts or a workspace-restricted API token. The `opencode.linear-token.json` template reads a token from `~/.config/opencode/secrets/linear-workspace-slug-token`; rename both the MCP key and secret filename per workspace.
+Unique names isolate OpenCode's stored credentials, but Linear determines the authorization scope. For strict workspace isolation, use separate Linear accounts or a workspace-restricted API token. The `opencode.linear-token.json` template reads the token from `LINEAR_WORKSPACE_TOKEN`.
 
 Check connection state:
 
@@ -120,7 +179,7 @@ The resolved config should show `lead` as the default primary agent. Verify that
 
 - Session continuity uses OpenCode sessions and automatic compaction.
 - Durable personal workflow lives in global `AGENTS.md` and skills.
-- Durable project decisions live in Git-backed project documentation.
+- Durable personal project decisions live in `.opencode-local/knowledge/`.
 - External documentation is retrieved on demand by `researcher`.
 - A future full-text or vector index must be rebuildable from canonical sources and stored outside Git, for example under `~/.cache/opencode/project-knowledge/`.
 - Do not cache final model answers, reviews, test results across commits, secrets, or authorization-sensitive results across users.

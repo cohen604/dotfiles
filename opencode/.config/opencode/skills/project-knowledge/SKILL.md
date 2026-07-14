@@ -1,16 +1,16 @@
 ---
 name: project-knowledge
-description: Retrieve and maintain Git-backed architecture, domain invariants, runbooks, and architecture decision records.
+description: Retrieve and maintain local architecture, domain invariants, runbooks, and architecture decision records.
 ---
 
 # Project Knowledge
 
-Project knowledge is canonical only when it is stored in version-controlled project documentation or an explicitly named organization knowledge system.
+Project knowledge is canonical only when it is stored in `.opencode-local/knowledge/` or an explicitly named organization knowledge system.
 
 ## Retrieval
 
-1. Read the project `AGENTS.md` knowledge section.
-2. Search `docs/architecture/`, `docs/decisions/`, `docs/domain/`, and `docs/operations/` when present.
+1. Read the configured project instructions' knowledge section.
+2. Search `.opencode-local/knowledge/architecture/`, `.opencode-local/knowledge/decisions/`, `.opencode-local/knowledge/domain/`, and `.opencode-local/knowledge/operations/` when present.
 3. Follow ADR references to tickets, pull requests, specifications, and superseding ADRs.
 4. Cite the file path and decision identifier in plans and reviews.
 5. If no project knowledge exists for the topic, say so.
@@ -30,7 +30,7 @@ An ADR contains:
 - Related tickets, pull requests, and documents
 - Superseded or superseding decision when applicable
 
-Never silently promote conversation text or model inference into a project decision. Draft the decision, obtain approval, and commit it with the implementation. Supersede old ADRs instead of rewriting their history.
+Never silently promote conversation text or model inference into a project decision. Draft the decision, obtain approval, and save it with the local project knowledge. Supersede old ADRs instead of rewriting their history.
 
 ## Derived Indexes
 

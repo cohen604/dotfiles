@@ -25,9 +25,11 @@
 
 ## Architecture
 
-- Start with `docs/architecture/overview.md`.
-- Search `docs/decisions/` before changing APIs, schemas, infrastructure, security boundaries, or major dependencies.
-- Read `docs/domain/invariants.md` before modifying domain behavior.
+- Load project knowledge only when it is relevant to the current task.
+- Start architecture work with `.opencode-local/knowledge/architecture/overview.md`.
+- Search `.opencode-local/knowledge/decisions/` before changing APIs, schemas, infrastructure, security boundaries, or major dependencies.
+- Read `.opencode-local/knowledge/domain/invariants.md` before modifying domain behavior.
+- Use `.opencode-local/knowledge/operations/` for runbooks and operational constraints.
 - Update or supersede relevant ADRs in the same change as the implementation.
 
 ## Conventions

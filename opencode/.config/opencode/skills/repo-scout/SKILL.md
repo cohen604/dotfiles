@@ -11,7 +11,7 @@ description: Locate the smallest relevant code, tests, conventions, and project 
 2. Inspect worktree status before drawing conclusions from files.
 3. Search by domain concept, public symbol, route, error text, configuration key, and related tests.
 4. Trace the relevant call path and data flow far enough to identify contracts and side effects.
-5. Search `docs/architecture/`, `docs/decisions/`, `docs/domain/`, and operational runbooks when present.
+5. Search `.opencode-local/knowledge/architecture/`, `.opencode-local/knowledge/decisions/`, `.opencode-local/knowledge/domain/`, and `.opencode-local/knowledge/operations/` when present.
 6. Identify documented build, lint, typecheck, and focused test commands.
 7. Stop when the implementation boundary is clear; do not catalog the whole repository.
 

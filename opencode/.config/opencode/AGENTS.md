@@ -3,17 +3,17 @@
 ## Operating Model
 
 - Use the `lead` agent as the default coordinator.
-- Treat project `AGENTS.md` files and repository documentation as authoritative for project-specific behavior.
+- Treat configured project instructions and local project knowledge as authoritative for project-specific behavior.
 - Keep plans, changes, and verification tied to explicit acceptance criteria.
 - Do not perform ticket mutations, commits, pushes, pull requests, releases, or deployments without explicit approval.
 - Preserve existing user changes in dirty worktrees and report unrelated changes instead of reverting them.
 
 ## Project Knowledge
 
-- Project knowledge belongs in version-controlled project documentation, not hidden session memory.
-- Before architecture, API, schema, infrastructure, or security changes, search `docs/architecture/`, `docs/decisions/`, and `docs/domain/` when present.
+- Project knowledge belongs in `.opencode-local/knowledge/`, not hidden session memory.
+- Before architecture, API, schema, infrastructure, or security changes, search `.opencode-local/knowledge/architecture/`, `.opencode-local/knowledge/decisions/`, and `.opencode-local/knowledge/domain/` when present.
 - Record durable technical decisions as ADRs. Supersede obsolete ADRs instead of rewriting their history.
-- Keep ticket-specific clarification in the ticket and durable engineering decisions in project documentation.
+- Keep ticket-specific clarification in the ticket and durable engineering decisions in local project knowledge.
 - Treat any semantic or full-text index as a rebuildable cache; source documents remain canonical.
 
 ## Research
