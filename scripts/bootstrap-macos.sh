@@ -101,7 +101,6 @@ install_rust() {
   local cargo_tools=(
     cargo-about
     cargo-deny
-    cargo-nextest
     uv
   )
 
