@@ -1,76 +1,50 @@
--- Pull in the wezterm API
 local wezterm = require("wezterm")
 local act = wezterm.action
-
--- This will hold the configuration.
 local config = wezterm.config_builder()
 
-config.leader = { key = "q", mods = "ALT", timeout_milliseconds = 2000 }
+-- Do not depend on the environment inherited by a GUI-launched WezTerm.
+config.set_environment_variables = {
+	SHELL = "/bin/zsh",
+	STARSHIP_CONFIG = wezterm.home_dir .. "/.config/starship.toml",
+}
+
+-- WezTerm owns the native window; Zellij owns sessions, tabs, and panes.
+-- Start through a login shell so .zprofile initializes Homebrew's PATH before
+-- the Zellij server is created. Interactive pane shells then inherit it.
+config.default_prog = {
+	"/bin/zsh",
+	"-l",
+	"-c",
+	"exec zellij attach --create main",
+}
+
+-- Keep familiar macOS tab shortcuts, but forward them to Zellij instead of
+-- creating a second layer of WezTerm tabs. These send the same Alt-q leader
+-- sequence used interactively below.
+local function zellij_command(key)
+	return act.Multiple({
+		act.SendKey({ key = "q", mods = "ALT" }),
+		act.SendString(key),
+	})
+end
+
 config.keys = {
-	-- CTRL+SHIFT+Space, followed by 'r' will put us in resize-pane
-	-- mode until we cancel that mode.
-	{
-		key = "r",
-		mods = "LEADER",
-		action = act.ActivateKeyTable({
-			name = "resize_pane",
-			one_shot = false,
-		}),
-	},
-	{
-		key = "y",
-		mods = "LEADER",
-		action = act.SwitchToWorkspace({
-			name = "default",
-		}),
-	},
-	-- Switch to a monitoring workspace, which will have `top` launched into it
-	{
-		key = "u",
-		mods = "LEADER",
-		action = act.SwitchToWorkspace({
-			name = "monitoring",
-			spawn = {
-				args = { "/opt/homebrew/bin/zsh btop" },
-			},
-		}),
-	},
+	{ key = "t", mods = "CMD", action = zellij_command("tn") },
+	{ key = "[", mods = "CMD|SHIFT", action = act.SendKey({ key = "h", mods = "ALT" }) },
+	{ key = "]", mods = "CMD|SHIFT", action = act.SendKey({ key = "l", mods = "ALT" }) },
+	{ key = "0", mods = "CMD", action = zellij_command("0") },
+	{ key = "1", mods = "CMD", action = zellij_command("1") },
+	{ key = "2", mods = "CMD", action = zellij_command("2") },
+	{ key = "3", mods = "CMD", action = zellij_command("3") },
 }
 
-config.key_tables = {
-	-- Defines the keys that are active in our resize-pane mode.
-	-- Since we're likely to want to make multiple adjustments,
-	-- we made the activation one_shot=false. We therefore need
-	-- to define a key assignment for getting out of this mode.
-	-- 'resize_pane' here corresponds to the name="resize_pane" in
-	-- the key assignments above.
-	resize_pane = {
-		{ key = "h", action = act.AdjustPaneSize({ "Left", 5 }) },
-		{ key = "l", action = act.AdjustPaneSize({ "Right", 5 }) },
-		{ key = "k", action = act.AdjustPaneSize({ "Up", 5 }) },
-		{ key = "j", action = act.AdjustPaneSize({ "Down", 5 }) },
-
-		-- Cancel the mode by pressing escape
-		{ key = "Escape", action = "PopKeyTable" },
-	},
-}
-
--- This is where you actually apply your config choices.
-wezterm.on("update-right-status", function(window)
-	window:set_right_status(window:active_workspace())
-end)
-
--- For example, changing the initial geometry for new windows:
 config.initial_cols = 120
 config.initial_rows = 28
-
--- or, changing the font size and color scheme.
 config.font_size = 18
 config.font = wezterm.font("IosevkaTerm Nerd Font Mono")
 config.color_scheme = "Gruvbox Dark (Gogh)"
-
--- This removes the close/resize bar at the top
 config.window_decorations = "RESIZE"
+config.hide_tab_bar_if_only_one_tab = true
+config.window_close_confirmation = "NeverPrompt"
 
--- Finally, return the configuration to wezterm:
 return config

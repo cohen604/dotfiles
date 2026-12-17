@@ -6,7 +6,7 @@ BREWFILE="$DOTFILES_DIR/Brewfile"
 RUN_STOW=false
 SKIP_BREW=false
 SKIP_EXTRA_TOOLS=false
-STOW_PACKAGES=(aerospace nvim starship wezterm zsh)
+STOW_PACKAGES=(aerospace nvim starship wezterm zellij zsh)
 
 usage() {
   cat <<EOF

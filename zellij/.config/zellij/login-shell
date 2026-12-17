@@ -1,0 +1,3 @@
+#!/bin/zsh
+# Load the login environment and interactive settings in newly created panes.
+exec /bin/zsh -il "$@"

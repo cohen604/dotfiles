@@ -91,7 +91,7 @@ vim.g.mapleader = ' '
 vim.g.maplocalleader = ' '
 
 -- Set to true if you have a Nerd Font installed and selected in the terminal
-vim.g.have_nerd_font = false
+vim.g.have_nerd_font = true
 
 -- [[ Setting options ]]
 -- See `:help vim.o`
@@ -275,12 +275,74 @@ require('lazy').setup({
     'lewis6991/gitsigns.nvim',
     opts = {
       signs = {
-        add = { text = '+' },
-        change = { text = '~' },
-        delete = { text = '_' },
-        topdelete = { text = '‾' },
+        add = { text = '┃' },
+        change = { text = '┃' },
+        delete = { text = '▁' },
+        topdelete = { text = '▔' },
         changedelete = { text = '~' },
+        untracked = { text = '┆' },
       },
+      attach_to_untracked = true,
+      current_line_blame = false,
+      current_line_blame_opts = {
+        delay = 500,
+        ignore_whitespace = true,
+      },
+      preview_config = {
+        border = 'rounded',
+      },
+      on_attach = function(bufnr)
+        local gitsigns = require 'gitsigns'
+
+        local map = function(mode, keys, func, desc)
+          vim.keymap.set(mode, keys, func, { buffer = bufnr, desc = desc })
+        end
+
+        -- Keep the standard Vim diff motions when Neovim is in diff mode.
+        map('n', ']c', function()
+          if vim.wo.diff then
+            vim.cmd.normal { ']c', bang = true }
+          else
+            gitsigns.nav_hunk 'next'
+          end
+        end, 'Next Git change')
+        map('n', '[c', function()
+          if vim.wo.diff then
+            vim.cmd.normal { '[c', bang = true }
+          else
+            gitsigns.nav_hunk 'prev'
+          end
+        end, 'Previous Git change')
+
+        map('n', '<leader>hp', gitsigns.preview_hunk_inline, 'Git [H]unk [P]review inline')
+        map('n', '<leader>hP', gitsigns.preview_hunk, 'Git [H]unk [P]review popup')
+        map('n', '<leader>hs', gitsigns.stage_hunk, 'Git [H]unk [S]tage')
+        map('n', '<leader>hr', gitsigns.reset_hunk, 'Git [H]unk [R]eset')
+        map('v', '<leader>hs', function()
+          gitsigns.stage_hunk { vim.fn.line '.', vim.fn.line 'v' }
+        end, 'Git [H]unk [S]tage selection')
+        map('v', '<leader>hr', function()
+          gitsigns.reset_hunk { vim.fn.line '.', vim.fn.line 'v' }
+        end, 'Git [H]unk [R]eset selection')
+        map('n', '<leader>hu', gitsigns.undo_stage_hunk, 'Git [H]unk [U]ndo stage')
+        map('n', '<leader>hS', gitsigns.stage_buffer, 'Git [H]unks [S]tage buffer')
+        map('n', '<leader>hR', gitsigns.reset_buffer, 'Git [H]unks [R]eset buffer')
+        map('n', '<leader>hd', gitsigns.diffthis, 'Git [H]unk [D]iff against index')
+        map('n', '<leader>hD', function()
+          gitsigns.diffthis '~'
+        end, 'Git [H]unk [D]iff against parent')
+        map('n', '<leader>hb', function()
+          gitsigns.blame_line { full = true }
+        end, 'Git [H]unk [B]lame line')
+        map('n', '<leader>hq', gitsigns.setqflist, 'Git [H]unks [Q]uickfix buffer')
+        map('n', '<leader>hQ', function()
+          gitsigns.setqflist 'all'
+        end, 'Git [H]unks [Q]uickfix repository')
+
+        map('n', '<leader>tb', gitsigns.toggle_current_line_blame, '[T]oggle Git [B]lame')
+        map('n', '<leader>tw', gitsigns.toggle_word_diff, '[T]oggle Git [W]ord diff')
+        map({ 'o', 'x' }, 'ih', gitsigns.select_hunk, 'Select Git hunk')
+      end,
     },
   },
 
@@ -344,6 +406,7 @@ require('lazy').setup({
 
       -- Document existing key chains
       spec = {
+        { '<leader>g', group = '[G]it' },
         { '<leader>s', group = '[S]earch' },
         { '<leader>t', group = '[T]oggle' },
         { '<leader>h', group = 'Git [H]unk', mode = { 'n', 'v' } },
@@ -436,6 +499,7 @@ require('lazy').setup({
       vim.keymap.set('n', '<leader>sr', builtin.resume, { desc = '[S]earch [R]esume' })
       vim.keymap.set('n', '<leader>s.', builtin.oldfiles, { desc = '[S]earch Recent Files ("." for repeat)' })
       vim.keymap.set('n', '<leader><leader>', builtin.buffers, { desc = '[ ] Find existing buffers' })
+      vim.keymap.set('n', '<leader>gs', builtin.git_status, { desc = '[G]it [S]tatus with diff preview' })
 
       -- Slightly advanced example of overriding default behavior and theme
       vim.keymap.set('n', '<leader>/', function()

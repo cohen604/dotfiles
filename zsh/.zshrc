@@ -19,6 +19,10 @@ export EDITOR="nvim"
 export ZSH="$HOME/.oh-my-zsh"
 export NVM_DIR="$HOME/.nvm"
 
+if [[ -d "$HOME/.docker/completions" ]]; then
+  fpath=("$HOME/.docker/completions" $fpath)
+fi
+
 if [[ -r "$ZSH/oh-my-zsh.sh" ]]; then
   plugins=(git)
   source "$ZSH/oh-my-zsh.sh"
@@ -77,5 +81,17 @@ if command -v starship >/dev/null 2>&1; then
   eval "$(starship init zsh)"
 fi
 
-export PNPM_HOME="${PNPM_HOME:-$HOME/Library/pnpm}"
-path_prepend "$PNPM_HOME"
+if [[ "$OSTYPE" == darwin* ]]; then
+  export PNPM_HOME="${PNPM_HOME:-$HOME/Library/pnpm}"
+else
+  export PNPM_HOME="${PNPM_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/pnpm}"
+fi
+path_prepend "$PNPM_HOME" "$PNPM_HOME/bin"
+
+if [[ -r "$HOME/.config/dotfiles-local/shell.zsh" ]]; then
+  source "$HOME/.config/dotfiles-local/shell.zsh"
+fi
+
+if [[ ! -o login && -r "$HOME/.config/zellij/init.zsh" ]]; then
+  source "$HOME/.config/zellij/init.zsh"
+fi

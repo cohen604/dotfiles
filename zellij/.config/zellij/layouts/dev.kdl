@@ -1,0 +1,27 @@
+layout {
+    default_tab_template {
+        pane size=1 borderless=true {
+            plugin location="zellij:tab-bar"
+        }
+        children
+        pane size=1 borderless=true {
+            plugin location="zellij:status-bar"
+        }
+    }
+
+    tab name="code" focus=true {
+        pane split_direction="vertical" {
+            pane name="nvim" command="/bin/zsh" focus=true size="60%" {
+                args "-ilc" "exec nvim ."
+            }
+            pane name="codex" command="/bin/zsh" size="40%" {
+                args "-ilc" "exec codex"
+            }
+        }
+    }
+    tab name="git" {
+        pane name="lazygit" command="/bin/zsh" {
+            args "-ilc" "exec lazygit"
+        }
+    }
+}

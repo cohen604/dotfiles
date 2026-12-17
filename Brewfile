@@ -29,6 +29,7 @@ brew "stow"
 brew "tree"
 brew "yazi"
 brew "yq"
+brew "zellij"
 brew "zsh"
 
 # Development toolchains
