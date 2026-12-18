@@ -60,3 +60,6 @@ bind(passthrough, d.submap("passthrough"))
 hl.define_submap("passthrough", function()
     bind(passthrough, d.submap("reset"))
 end)
+
+-- Keep the mode and scale chosen by CachyOS.
+hl.monitor({ output = MONITOR1 or "", bitdepth = 10 })

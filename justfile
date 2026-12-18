@@ -22,3 +22,7 @@ stow +groups:
 # Test with temporary home directories.
 test:
     @python3 -B -m unittest discover -s tests
+
+# Check the active 3440x1440 display and color depth.
+display:
+    @python3 -B scripts/display.py

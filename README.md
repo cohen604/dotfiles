@@ -95,3 +95,8 @@ Use left Win on the K70 for these shortcuts after enabling Kanata.
 
 Physical left Alt sends Super. C/V/S/T/W are available to apps.
 Super+Ctrl+S toggles the scratchpad. Win+Alt+G toggles passthrough mode.
+
+The overlay requests 10-bit color on CachyOS's `MONITOR1` (all unmatched
+outputs if unset). Run `just display` after reloading. If the format stays
+8-bit, try a lower advertised 3440x1440 refresh rate in `config/monitors.lua`.
+No refresh rate or HDR mode is forced.
