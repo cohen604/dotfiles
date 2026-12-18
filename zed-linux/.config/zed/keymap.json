@@ -1,0 +1,24 @@
+[
+  {
+    "context": "Workspace",
+    "bindings": {
+      "super-s": "workspace::Save",
+      "super-t": "project_symbols::Toggle",
+      "super-w": ["pane::CloseActiveItem", { "close_pinned": false }]
+    }
+  },
+  {
+    "context": "Editor",
+    "bindings": {
+      "super-c": "editor::Copy",
+      "super-v": "editor::Paste"
+    }
+  },
+  {
+    "context": "Terminal",
+    "bindings": {
+      "super-c": "terminal::Copy",
+      "super-v": "terminal::Paste"
+    }
+  }
+]

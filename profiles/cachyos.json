@@ -15,7 +15,8 @@
       "packages": ["zsh"]
     },
     "editor": {
-      "packages": ["zed", "wl-clipboard", "ttf-iosevka-nerd"]
+      "packages": ["zed", "wl-clipboard", "ttf-iosevka-nerd"],
+      "stow": ["zed-linux"]
     },
     "ai": {
       "packages": ["openai-codex"],
@@ -29,6 +30,9 @@
     },
     "desktop": {
       "packages": ["dolphin"]
+    },
+    "hyprland": {
+      "stow": ["hyprland"]
     },
     "keyboard": {
       "aur": ["kanata"],

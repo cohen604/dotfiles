@@ -111,6 +111,19 @@ class StowTests(unittest.TestCase):
         self.assertTrue((config / "systemd/user/kanata-k70.service").is_symlink())
         self.assertFalse((config / "systemd/user/default.target.wants").exists())
 
+    def test_hyprland_preserves_the_distro_config(self):
+        hypr = self.root / ".config/hypr"
+        hypr.mkdir(parents=True)
+        main = hypr / "hyprland.lua"
+        main.write_text('require("config.binds")\n')
+
+        _, items = profile.resolve("cachyos", ["hyprland"])
+        with patch.dict(os.environ, HOME=str(self.root)):
+            profile.stow(items["stow"], dry_run=False)
+
+        self.assertEqual(main.read_text(), 'require("config.binds")\n')
+        self.assertTrue((hypr / "dotfiles.lua").is_symlink())
+
     def test_shared_terminal_and_editor(self):
         _, items = profile.resolve("cachyos", ["terminal", "editor"])
         with patch.dict(os.environ, HOME=str(self.root)):
@@ -122,6 +135,13 @@ class StowTests(unittest.TestCase):
         settings = json.loads((config / "zed/settings.json").read_text())
         self.assertCountEqual(settings["agent_servers"], ["claude-acp", "codex-acp"])
         self.assertFalse(settings["terminal"]["copy_on_select"])
+
+        keymap = json.loads((config / "zed/keymap.json").read_text())
+        terminal = next(section for section in keymap if section["context"] == "Terminal")
+        self.assertEqual(terminal["bindings"]["super-c"], "terminal::Copy")
+        self.assertNotIn("ctrl-c", terminal["bindings"])
+        _, mac = profile.resolve("macos", ["editor"])
+        self.assertNotIn("zed-linux", mac["stow"])
 
     def test_macos_preserves_existing_shell(self):
         self.zshrc.write_text("existing shell\n")

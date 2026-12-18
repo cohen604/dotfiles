@@ -73,3 +73,25 @@ If both devices show group `kanata`, run
 
 Press left Ctrl+Space+Esc to stop remapping.
 To disable it, run `systemctl --user disable --now kanata-k70.service`.
+
+## Hyprland
+
+Run `just stow hyprland` on CachyOS. Add `require("dotfiles")` last in
+`~/.config/hypr/hyprland.lua`. Run `hyprctl reload` and `hyprctl configerrors`.
+Remove that line and reload to undo. Keep the CachyOS Noctalia files in place.
+
+Use left Win on the K70 for these shortcuts after enabling Kanata.
+
+| Keys | Action |
+| --- | --- |
+| H J K L | Focus left, down, up, right. Add Shift to move |
+| 1–0 | Workspace 1–10. Add Shift to send without following |
+| Enter, Space, T | WezTerm, launcher, Zed |
+| B, V, E | Next split right, below, or flip the current split |
+| F, Shift+Space, W, Q | Fullscreen, float, group, close |
+| R | Resize with H J K L, then Esc or Enter |
+| Shift+C | Reload |
+| C, Shift+V, Shift+B | Calculator, clipboard history, browser |
+
+Physical left Alt sends Super. C/V/S/T/W are available to apps.
+Super+Ctrl+S toggles the scratchpad. Win+Alt+G toggles passthrough mode.
