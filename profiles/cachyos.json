@@ -30,6 +30,10 @@
     "desktop": {
       "packages": ["dolphin"]
     },
+    "keyboard": {
+      "aur": ["kanata"],
+      "stow": ["kanata"]
+    },
     "browsers": {
       "packages": ["firefox"],
       "aur": ["google-chrome"]

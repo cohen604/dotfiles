@@ -49,3 +49,27 @@ Keep credentials local.
 The managed Zsh config reads optional aliases from
 `~/.config/dotfiles-local/shell.zsh` and Zellij bindings from
 `~/.config/dotfiles-local/sessions.kdl`. Restart the shell after edits.
+
+## Corsair K70 on CachyOS
+
+Left Alt sends Super (Cmd), left Win sends Alt, and Caps Lock sends Esc.
+Esc, Ctrl, Shift and right Alt keep their usual behavior.
+
+The optional `keyboard` group uses a user service. Members of the `kanata`
+group can read the K70 and send virtual input.
+
+```sh
+just install keyboard
+just stow keyboard
+kanata --check --cfg ~/.config/kanata/kanata.kbd
+sudo groupadd --system --force kanata
+sudo usermod -aG kanata "$USER"
+sudo install -Dm644 linux/udev/99-kanata-k70.rules /etc/udev/rules.d/99-kanata-k70.rules
+```
+
+Reboot and run `ls -lL /dev/input/kanata-k70 /dev/uinput`.
+If both devices show group `kanata`, run
+`systemctl --user enable --now kanata-k70.service`.
+
+Press left Ctrl+Space+Esc to stop remapping.
+To disable it, run `systemctl --user disable --now kanata-k70.service`.

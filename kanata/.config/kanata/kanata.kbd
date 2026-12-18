@@ -1,0 +1,12 @@
+(defcfg
+  linux-dev /dev/input/kanata-k70
+  linux-continue-if-no-devs-found yes
+  process-unmapped-keys yes
+)
+
+(defsrc)
+(deflayermap (base)
+  caps esc
+  lmet lalt
+  lalt lmet
+)

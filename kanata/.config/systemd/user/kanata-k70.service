@@ -1,0 +1,10 @@
+[Unit]
+Description=Kanata remapping for the Corsair K70
+
+[Service]
+ExecStart=/usr/bin/kanata --cfg %h/.config/kanata/kanata.kbd --no-wait
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

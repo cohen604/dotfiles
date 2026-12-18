@@ -92,6 +92,25 @@ class StowTests(unittest.TestCase):
 
         self.assertTrue((self.root / ".config/starship.toml").is_symlink())
 
+    def test_k70_is_opt_in_on_cachyos(self):
+        for target in profile.PLATFORMS:
+            _, defaults = profile.resolve(target, [])
+            self.assertNotIn("kanata", defaults.get("aur", []))
+            self.assertNotIn("kanata", defaults["stow"])
+
+        with self.assertRaises(SystemExit):
+            profile.resolve("macos", ["keyboard"])
+
+        _, items = profile.resolve("cachyos", ["keyboard"])
+        self.assertEqual(items["aur"], ["kanata"])
+        with patch.dict(os.environ, HOME=str(self.root)):
+            profile.stow(items["stow"], dry_run=False)
+
+        config = self.root / ".config"
+        self.assertTrue((config / "kanata/kanata.kbd").is_symlink())
+        self.assertTrue((config / "systemd/user/kanata-k70.service").is_symlink())
+        self.assertFalse((config / "systemd/user/default.target.wants").exists())
+
     def test_shared_terminal_and_editor(self):
         _, items = profile.resolve("cachyos", ["terminal", "editor"])
         with patch.dict(os.environ, HOME=str(self.root)):

@@ -1,0 +1,5 @@
+SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_INPUT_KEYBOARD}=="1", \
+  ENV{ID_VENDOR_ID}=="1b1c", ATTRS{name}=="*K70*", \
+  SYMLINK+="input/kanata-k70", GROUP="kanata", MODE="0660"
+
+KERNEL=="uinput", GROUP="kanata", MODE="0660", OPTIONS+="static_node=uinput"
