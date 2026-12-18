@@ -46,10 +46,6 @@ if ! (( $+functions[compdef] )); then
   compinit
 fi
 
-if command -v jj >/dev/null 2>&1; then
-  source <(jj util completion zsh)
-fi
-
 command -v nvim >/dev/null 2>&1 && alias vim='nvim'
 alias siz='source ~/.zshrc'
 alias viz='vim ~/.zshrc'
@@ -58,12 +54,6 @@ command -v eza >/dev/null 2>&1 && alias ll='eza -l --icons --git'
 command -v bat >/dev/null 2>&1 && alias cat='bat'
 command -v rg >/dev/null 2>&1 && alias grep='rg'
 command -v pnpm >/dev/null 2>&1 && alias npm='pnpm'
-
-alias 'jj b'='jj bookmark'
-alias 'jj b l'='jj bookmark list'
-alias 'jj b c'='jj bookmark create'
-alias 'jj b t'='jj bookmark track'
-alias 'jj n'='jj new'
 
 alias 'gsm'='git switch main'
 alias 'gp'='git pull'

@@ -24,9 +24,8 @@ packages:
 
 Current package inventory covered by the repo:
 
-- Homebrew: 191 installed formulae total on this machine, represented by the
-  requested formulae, taps, casks, Go package, Krew plugin, and npm package in
-  `Brewfile`.
+- The `Brewfile` lists the Homebrew formulae, taps, casks, Go package,
+  Krew plugin and npm package for macOS.
 - Casks: `aerospace`, `codex`, `dbeaver-community`, `localsend`, `maccy`,
   `mitmproxy`, `wezterm@nightly`, plus `font-iosevka-term-nerd-font` for the
   prompt and terminal icons.
