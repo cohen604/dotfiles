@@ -12,12 +12,15 @@
       "stow": ["starship"]
     },
     "terminal": {
+      "stow": ["wezterm"]
+    },
+    "zellij": {
       "packages": ["zellij"],
-      "stow": ["wezterm", "zellij"]
+      "stow": ["zellij"]
     },
     "editor": {
       "packages": ["neovim"],
-      "stow": ["nvim"]
+      "stow": ["zed", "nvim"]
     },
     "build": {
       "packages": ["cmake", "ninja", "pkgconf"]

@@ -8,7 +8,7 @@
       "packages": ["gh"]
     },
     "terminal": {
-      "casks": ["wezterm@nightly", "font-iosevka-term-nerd-font"]
+      "casks": ["wezterm@nightly", "font-iosevka-nerd-font"]
     },
     "editor": {
       "casks": ["zed", "font-iosevka-nerd-font"]

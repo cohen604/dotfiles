@@ -61,6 +61,6 @@ if [[ -r "$HOME/.config/dotfiles-local/shell.zsh" ]]; then
   source "$HOME/.config/dotfiles-local/shell.zsh"
 fi
 
-if [[ ! -o login && -r "$HOME/.config/zellij/init.zsh" ]]; then
+if [[ -r "$HOME/.config/zellij/init.zsh" ]]; then
   source "$HOME/.config/zellij/init.zsh"
 fi

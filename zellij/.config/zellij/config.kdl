@@ -1,22 +1,16 @@
-// Keep terminal applications in control of their keys. Alt-q opens Pane mode,
-// whose actions are understood and labelled by Zellij's status bar.
 default_mode "locked"
 
 keybinds clear-defaults=true {
     locked {
-        bind "Alt q" "Ctrl g" { SwitchToMode "Pane"; }
-        bind "Alt h" { GoToPreviousTab; }
-        bind "Alt l" { GoToNextTab; }
+        bind "Ctrl g" { SwitchToMode "Pane"; }
     }
 
     pane {
-        // Navigation stays in Pane mode so the shortcut hints remain visible.
         bind "h" { MoveFocus "Left"; }
         bind "j" { MoveFocus "Down"; }
         bind "k" { MoveFocus "Up"; }
         bind "l" { MoveFocus "Right"; }
 
-        // One-shot pane actions return to Locked mode.
         bind "n" { NewPane; SwitchToMode "Locked"; }
         bind "v" { NewPane "Right"; SwitchToMode "Locked"; }
         bind "s" { NewPane "Down"; SwitchToMode "Locked"; }
@@ -32,7 +26,6 @@ keybinds clear-defaults=true {
         }
         // LOCAL_SESSION_BINDINGS
 
-        // Contextual modes each replace the bottom bar with their own hints.
         bind "t" { SwitchToMode "Tab"; }
         bind "r" { SwitchToMode "Resize"; }
         bind "m" { SwitchToMode "Move"; }
@@ -141,20 +134,19 @@ keybinds clear-defaults=true {
     }
 
     shared_except "locked" {
-        // Alt-q is also an emergency exit from any active Zellij mode.
-        bind "Alt q" { SwitchToMode "Locked"; }
+        bind "Ctrl g" { SwitchToMode "Locked"; }
     }
 }
 
-// init.zsh adds the absolute login-shell path to the private runtime config.
+default_shell "/bin/zsh"
 default_layout "main"
 
 pane_frames true
 pane_frame_style "titles"
-mouse_mode true
+mouse_mode false
 scroll_buffer_size 50000
 copy_clipboard "system"
-copy_on_select true
+copy_on_select false
 scrollback_editor "nvim"
 on_force_close "detach"
 session_serialization true

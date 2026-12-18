@@ -1,0 +1,63 @@
+{
+  "cli_default_open_behavior": "existing_window",
+  "vim_mode": true,
+  "ui_font_family": "Iosevka Nerd Font Mono",
+  "ui_font_size": 15.0,
+  "ui_font_weight": 600.0,
+  "buffer_font_family": "Iosevka Nerd Font Mono",
+  "buffer_font_size": 13.0,
+  "buffer_font_weight": 600.0,
+  "buffer_line_height": "comfortable",
+  "agent_ui_font_size": 15.0,
+  "theme": {
+    "mode": "light",
+    "light": "Gruvbox Light Hard",
+    "dark": "Gruvbox Dark Hard"
+  },
+  "icon_theme": {
+    "mode": "light",
+    "light": "Catppuccin Latte",
+    "dark": "Zed (Default)"
+  },
+  "project_panel": {
+    "dock": "left"
+  },
+  "terminal": {
+    "font_weight": 600.0,
+    "copy_on_select": false
+  },
+  "agent": {
+    "play_sound_when_agent_done": "always",
+    "enable_feedback": false,
+    "dock": "right",
+    "sidebar_side": "right",
+    "favorite_models": [],
+    "model_parameters": []
+  },
+  "telemetry": {
+    "diagnostics": false,
+    "metrics": false
+  },
+  "auto_install_extensions": {
+    "catppuccin-icons": true
+  },
+  "edit_predictions": {
+    "provider": "zed"
+  },
+  "agent_servers": {
+    "claude-acp": {
+      "default_config_options": {
+        "effort": "xhigh",
+        "model": "opus"
+      },
+      "type": "registry"
+    },
+    "codex-acp": {
+      "default_config_options": {
+        "reasoning_effort": "xhigh",
+        "model": "gpt-6.3-astra"
+      },
+      "type": "registry"
+    }
+  }
+}

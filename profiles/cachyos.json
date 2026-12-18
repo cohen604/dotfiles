@@ -9,7 +9,10 @@
       "stow": ["zsh"]
     },
     "terminal": {
-      "packages": ["wezterm", "ttf-iosevkaterm-nerd"]
+      "packages": ["wezterm", "zsh", "ttf-iosevka-nerd"]
+    },
+    "zellij": {
+      "packages": ["zsh"]
     },
     "editor": {
       "packages": ["zed", "wl-clipboard", "ttf-iosevka-nerd"]

@@ -9,19 +9,10 @@ layout {
         }
     }
 
-    tab name="code" focus=true {
+    tab name="dev" {
         pane split_direction="vertical" {
-            pane name="nvim" command="/bin/zsh" focus=true size="60%" {
-                args "-ilc" "exec nvim ."
-            }
-            pane name="codex" command="/bin/zsh" size="40%" {
-                args "-ilc" "exec codex"
-            }
-        }
-    }
-    tab name="git" {
-        pane name="lazygit" command="/bin/zsh" {
-            args "-ilc" "exec lazygit"
+            pane size="60%"
+            pane
         }
     }
 }

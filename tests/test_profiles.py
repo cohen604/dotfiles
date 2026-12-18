@@ -1,3 +1,4 @@
+import json
 import os
 import shutil
 import subprocess
@@ -28,6 +29,17 @@ class ProfileTests(unittest.TestCase):
         self.assertIn("nvim", items["stow"])
         self.assertIn("zsh", items["stow"])
         self.assertNotIn("aerospace", items["stow"])
+
+    def test_zellij_is_opt_in(self):
+        for target in profile.PLATFORMS:
+            with self.subTest(target=target):
+                _, defaults = profile.resolve(target, [])
+                self.assertNotIn("zellij", defaults["packages"])
+                self.assertNotIn("zellij", defaults["stow"])
+
+                _, optional = profile.resolve(target, ["zellij"])
+                self.assertIn("zellij", optional["packages"])
+                self.assertEqual(optional["stow"], ["zellij"])
 
     def test_explicit_groups_replace_defaults(self):
         _, items = profile.resolve("macos", ["browsers"])
@@ -79,6 +91,18 @@ class StowTests(unittest.TestCase):
             profile.stow(items["stow"], dry_run=False)
 
         self.assertTrue((self.root / ".config/starship.toml").is_symlink())
+
+    def test_shared_terminal_and_editor(self):
+        _, items = profile.resolve("cachyos", ["terminal", "editor"])
+        with patch.dict(os.environ, HOME=str(self.root)):
+            profile.stow(items["stow"], dry_run=False)
+
+        config = self.root / ".config"
+        self.assertTrue((config / "wezterm/wezterm.lua").is_symlink())
+        self.assertFalse((config / "zellij").exists())
+        settings = json.loads((config / "zed/settings.json").read_text())
+        self.assertCountEqual(settings["agent_servers"], ["claude-acp", "codex-acp"])
+        self.assertFalse(settings["terminal"]["copy_on_select"])
 
     def test_macos_preserves_existing_shell(self):
         self.zshrc.write_text("existing shell\n")

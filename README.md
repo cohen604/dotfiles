@@ -34,11 +34,18 @@ Review any Stow conflicts before moving existing files.
 Without Just, use `python3 scripts/profile.py install` and
 `python3 scripts/profile.py stow` to apply the defaults.
 
-## Terminal
+## Terminal and editor
 
-WezTerm attaches to Zellij's `main` session. Press `Ctrl+G` for pane shortcuts
-or `Alt+H` / `Alt+L` to switch tabs. See the [keybindings](zellij/.config/zellij/config.kdl).
+WezTerm opens a Zsh login shell. Use Cmd+C/V on macOS or Super+C/V on Linux
+to copy and paste. Selecting text leaves the clipboard alone.
 
-The managed Zsh config reads private aliases from
+Zellij is optional. Run `just install zellij`, then `just stow zellij`.
+Start `zellij` for one shell or `zellij --layout dev` for two.
+Press `Ctrl+G` for pane shortcuts, then `t` for tabs. Press `Ctrl+G` again to exit shortcuts.
+
+Zed uses Vim mode and the Claude Code and Codex agents.
+Keep credentials local.
+
+The managed Zsh config reads optional aliases from
 `~/.config/dotfiles-local/shell.zsh` and Zellij bindings from
 `~/.config/dotfiles-local/sessions.kdl`. Restart the shell after edits.
