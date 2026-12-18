@@ -4,6 +4,9 @@
     "git": {
       "packages": ["github-cli"]
     },
+    "private-git": {
+      "packages": ["git", "openssh"]
+    },
     "shell": {
       "packages": ["sheldon"],
       "stow": ["zsh"]

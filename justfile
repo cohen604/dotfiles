@@ -26,3 +26,11 @@ test:
 # Check the active 3440x1440 display and color depth.
 display:
     @python3 -B scripts/display.py
+
+# Create an empty, private bare repository on the desktop.
+private-repo name branch:
+    @bash scripts/private-repo.sh "$@"
+
+# Show branch and working tree status using the last fetch.
+projects root=(env("HOME") / "dev"):
+    @bash scripts/projects.sh "$1"

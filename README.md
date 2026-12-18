@@ -34,6 +34,12 @@ Review any Stow conflicts before moving existing files.
 Without Just, use `python3 scripts/profile.py install` and
 `python3 scripts/profile.py stow` to apply the defaults.
 
+## Projects
+
+`just projects` shows local Git status under `~/dev` without fetching.
+See [private projects](docs/projects.md) for the desktop remote, offline work
+and the later move to Forgejo.
+
 ## Languages
 
 Select any of these groups as needed.
