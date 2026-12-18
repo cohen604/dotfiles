@@ -49,6 +49,7 @@ class ProfileTests(unittest.TestCase):
         groups, items = profile.resolve("cachyos", ["go", "javascript", "go"])
         self.assertEqual(groups, ["go", "javascript"])
         self.assertEqual(items["packages"], ["mise", "pnpm"])
+        self.assertEqual(items["stow"], ["go", "node"])
 
     def test_unknown_group_is_rejected(self):
         with self.assertRaisesRegex(SystemExit, "mac-extras"):
@@ -110,6 +111,16 @@ class StowTests(unittest.TestCase):
         self.assertTrue((config / "kanata/kanata.kbd").is_symlink())
         self.assertTrue((config / "systemd/user/kanata-k70.service").is_symlink())
         self.assertFalse((config / "systemd/user/default.target.wants").exists())
+
+    def test_language_groups_are_independent(self):
+        for group, tool in [("javascript", "node"), ("go", "go")]:
+            with self.subTest(group=group), TemporaryDirectory() as home:
+                _, items = profile.resolve("cachyos", [group])
+                with patch.dict(os.environ, HOME=home):
+                    profile.stow(items["stow"], dry_run=False)
+
+                config = Path(home) / ".config/mise/conf.d"
+                self.assertEqual(list(config.iterdir()), [config / f"{tool}.toml"])
 
     def test_hyprland_preserves_the_distro_config(self):
         hypr = self.root / ".config/hypr"

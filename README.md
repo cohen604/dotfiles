@@ -34,6 +34,22 @@ Review any Stow conflicts before moving existing files.
 Without Just, use `python3 scripts/profile.py install` and
 `python3 scripts/profile.py stow` to apply the defaults.
 
+## Languages
+
+Select any of these groups as needed.
+
+```sh
+just install rust javascript go python
+just stow javascript go
+mise install
+rustup toolchain install stable --profile default --component rust-analyzer
+```
+
+The mise defaults are Node 26 and Go latest. Project pins take precedence.
+CachyOS Zsh activates mise. On Mac, add `eval "$(mise activate zsh)"` to
+your local Zsh config if needed. Use `uv` for Python and each project's
+own package manager for JavaScript.
+
 ## Terminal and editor
 
 WezTerm opens a Zsh login shell. Use Cmd+C/V on macOS or Super+C/V on Linux

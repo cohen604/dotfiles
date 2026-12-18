@@ -26,13 +26,15 @@
       "packages": ["cmake", "ninja", "pkgconf"]
     },
     "javascript": {
-      "packages": ["mise", "pnpm"]
+      "packages": ["mise", "pnpm"],
+      "stow": ["node"]
     },
     "python": {
       "packages": ["uv", "ruff"]
     },
     "go": {
-      "packages": ["mise"]
+      "packages": ["mise"],
+      "stow": ["go"]
     },
     "utilities": {
       "packages": ["syncthing"]

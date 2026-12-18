@@ -17,6 +17,11 @@ path_prepend \
 
 export EDITOR="nvim"
 
+HISTFILE="$HOME/.zsh_history"
+HISTSIZE=100000
+SAVEHIST=$HISTSIZE
+setopt extended_history share_history hist_ignore_all_dups hist_ignore_space hist_reduce_blanks hist_verify
+
 if [[ "$OSTYPE" == linux* ]] && command -v sheldon >/dev/null 2>&1; then
   eval "$(sheldon source)"
 fi
@@ -36,7 +41,6 @@ if command -v eza >/dev/null 2>&1; then
 fi
 command -v bat >/dev/null 2>&1 && alias cat='bat'
 command -v rg >/dev/null 2>&1 && alias grep='rg'
-command -v pnpm >/dev/null 2>&1 && alias npm='pnpm'
 
 alias gst='git status'
 alias gc='git commit'
@@ -56,6 +60,10 @@ fi
 
 export PNPM_HOME="${PNPM_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/pnpm}"
 path_prepend "$PNPM_HOME" "$PNPM_HOME/bin"
+
+if command -v mise >/dev/null 2>&1; then
+  eval "$(mise activate zsh)"
+fi
 
 if [[ -r "$HOME/.config/dotfiles-local/shell.zsh" ]]; then
   source "$HOME/.config/dotfiles-local/shell.zsh"

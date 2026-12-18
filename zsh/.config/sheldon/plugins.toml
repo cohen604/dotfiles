@@ -1,9 +1,17 @@
 shell = "zsh"
 apply = ["source"]
 
+[plugins.zsh-completions]
+github = "zsh-users/zsh-completions"
+use = ["zsh-completions.plugin.zsh"]
+
 [plugins.zsh-autosuggestions]
 github = "zsh-users/zsh-autosuggestions"
 use = ["{{ name }}.zsh"]
+
+[plugins.zsh-history-substring-search]
+github = "zsh-users/zsh-history-substring-search"
+use = ["zsh-history-substring-search.zsh"]
 
 [plugins.zsh-syntax-highlighting]
 github = "zsh-users/zsh-syntax-highlighting"
