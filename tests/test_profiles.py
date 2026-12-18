@@ -154,6 +154,19 @@ class StowTests(unittest.TestCase):
         _, mac = profile.resolve("macos", ["editor"])
         self.assertNotIn("zed-linux", mac["stow"])
 
+    @patch("builtins.print")
+    def test_doctor_distinguishes_a_link_from_a_copy(self, output):
+        with patch.dict(os.environ, HOME=str(self.root)):
+            self.assertFalse(profile.check_links(["wezterm"]))
+            profile.stow(["wezterm"], dry_run=False)
+            self.assertTrue(profile.check_links(["wezterm"]))
+            config = self.root / ".config/wezterm/wezterm.lua"
+            contents = config.read_text()
+            config.unlink()
+            config.write_text(contents)
+            self.assertFalse(profile.check_links(["wezterm"]))
+            self.assertEqual(config.read_text(), contents)
+
     def test_macos_preserves_existing_shell(self):
         self.zshrc.write_text("existing shell\n")
         preview = self.preview_shell("macos")
@@ -182,6 +195,25 @@ class StowTests(unittest.TestCase):
 class LinuxInstallTests(unittest.TestCase):
     def setUp(self):
         _, self.browsers = profile.resolve("cachyos", ["browsers"])
+
+    @patch("scripts.profile.host", return_value="cachyos")
+    @patch("scripts.profile.install_linux")
+    @patch("scripts.profile.stow")
+    def test_bootstrap_checks_links_before_installing(self, stow, install, host):
+        stow.side_effect = subprocess.CalledProcessError(1, "stow")
+        with patch.object(sys, "argv", ["profile.py", "bootstrap", "editor"]):
+            with self.assertRaises(subprocess.CalledProcessError):
+                profile.main()
+        install.assert_not_called()
+        stow.assert_called_once_with(["zed", "nvim", "zed-linux"], dry_run=True)
+
+    @patch("builtins.print")
+    @patch("subprocess.run")
+    def test_doctor_reports_missing_aur_package(self, run, output):
+        run.return_value.returncode = 127
+        with self.assertRaises(SystemExit):
+            profile.doctor("cachyos", ["browsers"], self.browsers)
+        run.assert_called_once_with(["pacman", "-T", "firefox", "google-chrome"])
 
     @patch("subprocess.run")
     def test_prefers_pacman_for_chrome(self, run):

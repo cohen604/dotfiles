@@ -11,6 +11,19 @@ plan profile *groups:
 check-stow profile *groups:
     @python3 scripts/profile.py check-stow --profile "$@"
 
+# Install and link the selected groups.
+bootstrap +groups:
+    @python3 scripts/profile.py bootstrap "$@"
+
+# Check packages and links without changing them.
+doctor *groups:
+    @python3 scripts/profile.py doctor "$@"
+
+# Fast-forward this checkout and check the selected groups.
+update *groups:
+    @git pull --ff-only
+    @python3 scripts/profile.py doctor "$@"
+
 # Install packages on this host.
 install +groups:
     @python3 scripts/profile.py install "$@"

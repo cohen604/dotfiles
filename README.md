@@ -19,20 +19,23 @@ or [CachyOS](profiles/cachyos.json). Omit group names to preview the defaults.
 ## Install and link
 
 ```sh
-just install core shell browsers
-just stow shell
+just bootstrap core git shell terminal editor ai build
+just doctor core git shell terminal editor ai build
 ```
 
-Both commands detect the host and apply only the groups you name.
-Review any Stow conflicts before moving existing files.
+`bootstrap` detects the host, installs the selected packages and links
+their configs. For separate steps, use `just install` or `just stow` with
+the group names. Resolve Stow conflicts before linking.
 
 - **macOS** uses Homebrew and leaves Zsh and Antidote alone.
-  Run `./scripts/bootstrap-macos.sh --help` for first-time setup.
-- **CachyOS** uses pacman, with paru for AUR packages.
-  The shell group links Zsh, Sheldon and Starship.
+  See `./scripts/bootstrap-macos.sh --help` for a fresh Mac.
+- **CachyOS** uses pacman, then paru for AUR packages. With Python 3,
+  run `python3 scripts/profile.py bootstrap` for the defaults, including
+  Dolphin, Firefox, Chrome and Podman. Add the keyboard and Hyprland
+  groups separately below.
 
-Without Just, use `python3 scripts/profile.py install` and
-`python3 scripts/profile.py stow` to apply the defaults.
+`just doctor` checks the default packages and links. `just update`
+fast-forwards this checkout and runs the same checks. Both accept group names.
 
 ## Projects
 
