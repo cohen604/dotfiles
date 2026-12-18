@@ -40,6 +40,9 @@
         "lima-additional-guestagents"
       ]
     },
+    "notes": {
+      "casks": ["obsidian"]
+    },
     "utilities": {
       "casks": ["keepassxc", "localsend", "maccy"]
     },

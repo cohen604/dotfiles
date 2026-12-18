@@ -43,6 +43,18 @@ fast-forwards this checkout and runs the same checks. Both accept group names.
 See [private projects](docs/projects.md) for the desktop remote, offline work
 and the later move to Forgejo.
 
+For an optional remote session, install and link Zellij on the PC.
+Run `ssh -t desktop zellij attach --create work` from the Mac.
+Detach with `Ctrl+G`, then `w`, then `d`.
+
+## Notes and files
+
+`just install notes` installs Obsidian and Syncthing without pairing devices.
+[Pair the two devices](https://docs.syncthing.net/intro/getting-started.html)
+and share only the folders you choose, such as `~/.sync/vaults`,
+`~/.sync/org` or `~/.sync/roam`. Avoid sharing all of `~/.sync` or `~/dev`.
+Use one sync service per vault. Wait for sync to finish before switching.
+
 ## Languages
 
 Select any of these groups as needed.

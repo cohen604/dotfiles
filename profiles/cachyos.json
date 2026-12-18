@@ -48,6 +48,9 @@
     "containers": {
       "packages": ["podman", "podman-compose"]
     },
+    "notes": {
+      "packages": ["obsidian"]
+    },
     "utilities": {
       "packages": ["keepassxc"],
       "aur": ["localsend"]

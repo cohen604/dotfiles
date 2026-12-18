@@ -36,6 +36,9 @@
       "packages": ["mise"],
       "stow": ["go"]
     },
+    "notes": {
+      "packages": ["syncthing"]
+    },
     "utilities": {
       "packages": ["syncthing"]
     }
