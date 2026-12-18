@@ -1,106 +1,47 @@
-tap "derailed/k9s"
-tap "git-chglog/git-chglog", trusted: true
-tap "hashicorp/tap", trusted: true
-tap "metalbear-co/mirrord", trusted: true
-tap "nikitabobko/tap", trusted: true
-tap "peterldowns/tap", trusted: true
-tap "temporalio/brew", trusted: true
+require "json"
 
-# CLI and shell basics
-brew "atuin"
-brew "bash"
-brew "bat"
-brew "btop"
-brew "eza"
-brew "fd"
-brew "fish"
-brew "fzf"
-brew "git"
-brew "git-lfs"
-brew "jq"
-brew "just"
-brew "neovim"
-brew "ripgrep"
-brew "rsync"
-brew "sheldon"
-brew "starship"
-brew "stow"
-brew "tree"
-brew "yazi"
-brew "yq"
-brew "zellij"
-brew "zsh"
+profiles = %w[shared macos].map do |name|
+  path = File.join(__dir__, "profiles", "#{name}.json")
+  JSON.parse(File.read(path))
+end
 
-# Development toolchains
-brew "automake"
-brew "clang-format"
-brew "cmake"
-brew "cmake-docs"
-brew "deno"
-brew "ffmpeg"
-brew "gh"
-brew "go"
-brew "graphviz"
-brew "hidapi"
-brew "hledger"
-brew "jira-cli"
-brew "llvm"
-brew "lld"
-brew "make"
-brew "mlx"
-brew "nvm"
-brew "parallel"
-brew "pint"
-brew "pkgconf"
-brew "pnpm"
-brew "poetry"
-brew "tree-sitter"
-brew "webpack"
-brew "yarn"
+groups = ENV.fetch("HOMEBREW_DOTFILES_GROUPS", "").split
+if groups.empty?
+  groups = profiles.flat_map { |profile| profile.fetch("default") }
+end
 
-# Containers, Kubernetes, and cloud
-brew "act"
-brew "argocd"
-brew "buildkit"
-brew "colima", restart_service: :changed
-brew "dive"
-brew "docker"
-brew "docker-buildx"
-brew "grpcurl"
-brew "helm"
-brew "krew"
-brew "kubectx"
-brew "kubent"
-brew "kubernetes-cli"
-brew "kustomize"
-brew "lazygit"
-brew "lima-additional-guestagents"
-brew "prometheus"
-brew "qemu"
-brew "stern"
-brew "tfenv"
-brew "zrok"
-brew "derailed/k9s/k9s", trusted: true
-brew "hashicorp/tap/terraform", link: false, trusted: true
-brew "metalbear-co/mirrord/mirrord"
-brew "peterldowns/tap/localias"
-brew "temporalio/brew/tcld"
+available = profiles.flat_map { |profile| profile.fetch("groups").keys }
+unknown = groups - available
+raise "Unknown macOS groups: #{unknown.join(', ')}" unless unknown.empty?
 
-# macOS tools
-brew "kanata"
-brew "mole"
+items = Hash.new { |hash, kind| hash[kind] = [] }
+profiles.each do |profile|
+  groups.each do |group|
+    entries = profile.fetch("groups").fetch(group, {})
+    entries.each do |kind, names|
+      items[kind] |= names
+    end
+  end
+end
 
-# GUI apps and fonts
-cask "nikitabobko/tap/aerospace"
-cask "codex"
-cask "dbeaver-community"
-cask "font-iosevka-term-nerd-font"
-cask "localsend"
-cask "maccy"
-cask "mitmproxy"
-cask "wezterm@nightly"
+items["taps"].each do |name|
+  if %w[derailed/k9s metalbear-co/mirrord].include?(name)
+    tap name
+  else
+    tap name, trusted: true
+  end
+end
 
-# Non-Brew package managers supported by Homebrew Bundle
-go "github.com/google/pprof"
-krew "neat"
-npm "corepack"
+items["packages"].each do |name|
+  case name
+  when "colima" then brew name, restart_service: :changed
+  when "hashicorp/tap/terraform" then brew name, link: false, trusted: true
+  when "derailed/k9s/k9s" then brew name, trusted: true
+  else brew name
+  end
+end
+
+items["casks"].each { |name| cask name }
+items["go"].each { |name| go name }
+items["krew"].each { |name| krew name }
+items["npm"].each { |name| npm name }

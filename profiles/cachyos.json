@@ -1,0 +1,42 @@
+{
+  "default": ["desktop", "browsers", "containers"],
+  "groups": {
+    "git": {
+      "packages": ["github-cli"]
+    },
+    "shell": {
+      "packages": ["sheldon"],
+      "stow": ["zsh"]
+    },
+    "terminal": {
+      "packages": ["wezterm", "ttf-iosevkaterm-nerd"]
+    },
+    "editor": {
+      "packages": ["zed", "wl-clipboard", "ttf-iosevka-nerd"]
+    },
+    "ai": {
+      "packages": ["openai-codex"],
+      "aur": ["claude-code"]
+    },
+    "build": {
+      "packages": ["base-devel"]
+    },
+    "rust": {
+      "packages": ["rustup"]
+    },
+    "desktop": {
+      "packages": ["dolphin"]
+    },
+    "browsers": {
+      "packages": ["firefox"],
+      "aur": ["google-chrome"]
+    },
+    "containers": {
+      "packages": ["podman", "podman-compose"]
+    },
+    "utilities": {
+      "packages": ["keepassxc"],
+      "aur": ["localsend"]
+    }
+  }
+}

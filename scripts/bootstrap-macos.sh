@@ -1,173 +1,87 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-BREWFILE="$DOTFILES_DIR/Brewfile"
-RUN_STOW=false
-SKIP_BREW=false
-SKIP_EXTRA_TOOLS=false
-STOW_PACKAGES=(aerospace nvim starship wezterm zellij zsh)
+script_dir="$(cd "$(dirname "$0")" && pwd)"
+profile="$script_dir/profile.py"
+link_configs=false
+install_packages=true
+install_extras=true
 
 usage() {
   cat <<EOF
-Usage: ${0##*/} [--stow] [--skip-brew] [--skip-extra-tools]
+Usage: ${0##*/} [options] [group ...]
 
-Bootstraps this macOS workstation from the dotfiles repo.
-
-Options:
-  --stow              Stow all dotfile packages after installing dependencies.
-  --skip-brew         Skip Homebrew and Brewfile installation.
-  --skip-extra-tools  Skip Rust/Cargo, Krew, uv, Go, and Oh My Zsh extras.
+  --stow              Link the selected configs.
+  --skip-brew         Skip Homebrew and its packages.
+  --skip-extra-tools  Skip cargo-about and cargo-deny in the rust group.
 EOF
 }
 
-for arg in "$@"; do
-  case "$arg" in
-    --stow) RUN_STOW=true ;;
-    --skip-brew) SKIP_BREW=true ;;
-    --skip-extra-tools) SKIP_EXTRA_TOOLS=true ;;
-    -h|--help)
-      usage
-      exit 0
-      ;;
-    *)
-      usage >&2
-      exit 2
-      ;;
-  esac
-done
-
-log() {
-  printf '\n==> %s\n' "$*"
+find_brew() {
+  if [[ -x /opt/homebrew/bin/brew ]]; then
+    echo /opt/homebrew/bin/brew
+  elif [[ -x /usr/local/bin/brew ]]; then
+    echo /usr/local/bin/brew
+  else
+    command -v brew
+  fi
 }
-
-have() {
-  command -v "$1" >/dev/null 2>&1
-}
-
-warn() {
-  printf 'warning: %s\n' "$*" >&2
-}
-
-if [[ "$(uname -s)" != "Darwin" ]]; then
-  echo "This installer is written for macOS/Homebrew." >&2
-  exit 1
-fi
 
 setup_homebrew() {
-  if ! have brew; then
-    log "Installing Homebrew"
-    NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+  local brew_path installer directory
+  if ! brew_path=$(find_brew); then
+    echo "Installing Homebrew"
+    installer=$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)
+    NONINTERACTIVE=1 /bin/bash -c "$installer"
+    brew_path=$(find_brew)
   fi
 
-  if [[ -x /opt/homebrew/bin/brew ]]; then
-    eval "$(/opt/homebrew/bin/brew shellenv)"
-  elif [[ -x /usr/local/bin/brew ]]; then
-    eval "$(/usr/local/bin/brew shellenv)"
-  fi
-
-  local cellar cache
-  cellar="$(brew --cellar)"
-  cache="${HOMEBREW_CACHE:-$HOME/Library/Caches/Homebrew}"
-
-  if [[ -d "$cellar" && ! -w "$cellar" ]]; then
-    warn "$cellar is not writable. Fix with: sudo chown -R \"$USER\" \"$cellar\""
-  fi
-  if [[ -d "$cache" && ! -w "$cache" ]]; then
-    warn "$cache is not writable. Fix with: sudo chown -R \"$USER\" \"$cache\""
-  fi
-
-  log "Installing Homebrew packages from Brewfile"
-  brew bundle --file "$BREWFILE"
-}
-
-install_oh_my_zsh() {
-  if [[ ! -d "$HOME/.oh-my-zsh" ]]; then
-    log "Installing Oh My Zsh"
-    git clone --depth=1 https://github.com/ohmyzsh/ohmyzsh.git "$HOME/.oh-my-zsh"
-  else
-    log "Oh My Zsh already exists"
-  fi
-}
-
-install_rust() {
-  if ! have cargo; then
-    log "Installing Rust toolchain with rustup"
-    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
-    # shellcheck source=/dev/null
-    [[ -r "$HOME/.cargo/env" ]] && . "$HOME/.cargo/env"
-  fi
-
-  local cargo_tools=(
-    cargo-about
-    cargo-deny
-    uv
-  )
-
-  local tool
-  for tool in "${cargo_tools[@]}"; do
-    log "Ensuring Cargo tool: $tool"
-    cargo install "$tool"
+  eval "$("$brew_path" shellenv)"
+  for directory in "$(brew --cellar)" "$(brew --cache)"; do
+    if [[ -d "$directory" && ! -w "$directory" ]]; then
+      echo "Warning: Homebrew cannot write to $directory" >&2
+    fi
   done
 }
 
-install_krew_plugins() {
-  if ! kubectl krew version >/dev/null 2>&1; then
-    warn "kubectl krew is not available; skipping Krew plugins"
-    return
+install_cargo_tools() {
+  if ! command -v rustup >/dev/null && command -v brew >/dev/null; then
+    export PATH="$(brew --prefix rustup)/bin:$PATH"
   fi
-
-  if ! kubectl krew list | grep -qx "neat"; then
-    log "Installing Krew plugin: neat"
-    kubectl krew install neat
-  fi
+  rustup run --install stable cargo install cargo-about cargo-deny
 }
 
-install_go_tools() {
-  if have go && ! have pprof; then
-    log "Installing Go tool: github.com/google/pprof"
-    go install github.com/google/pprof@latest
-  fi
-}
+while (( $# )); do
+  case "$1" in
+    --stow) link_configs=true ;;
+    --skip-brew) install_packages=false ;;
+    --skip-extra-tools) install_extras=false ;;
+    -h|--help) usage; exit 0 ;;
+    -*) usage >&2; exit 2 ;;
+    *) break ;;
+  esac
+  shift
+done
 
-install_extra_tools() {
-  mkdir -p "$HOME/.nvm" "$HOME/.config" "$HOME/.local/bin"
-  export PATH="$HOME/.cargo/bin:$HOME/go/bin:$HOME/.local/bin:${KREW_ROOT:-$HOME/.krew}/bin:$PATH"
+if [[ "$(uname -s)" != Darwin ]]; then
+  echo "This installer requires macOS." >&2
+  exit 1
+fi
 
-  install_oh_my_zsh
-  install_rust
-  install_krew_plugins
-  install_go_tools
+python3 "$profile" plan "$@"
 
-  if have sheldon; then
-    log "Preparing Sheldon plugins"
-    sheldon lock --update
-  fi
-}
-
-if [[ "$SKIP_BREW" == false ]]; then
+if [[ "$install_packages" == true ]]; then
   setup_homebrew
+  python3 "$profile" install "$@"
 fi
 
-if [[ "$SKIP_EXTRA_TOOLS" == false ]]; then
-  install_extra_tools
+for group in "$@"; do
+  if [[ "$group" == rust && "$install_extras" == true ]]; then
+    install_cargo_tools
+    break
+  fi
+done
+
+if [[ "$link_configs" == true ]]; then
+  python3 "$profile" stow "$@"
 fi
-
-if [[ "$RUN_STOW" == true ]]; then
-  log "Stowing dotfile packages"
-  stow -d "$DOTFILES_DIR" -t "$HOME" "${STOW_PACKAGES[@]}"
-fi
-
-cat <<EOF
-
-Done.
-
-Next steps:
-  1. If you did not pass --stow, run:
-     stow -d "$DOTFILES_DIR" -t "$HOME" ${STOW_PACKAGES[*]}
-  2. Start a new zsh login shell.
-  3. Configure app/account state that is not safe to put in dotfiles:
-     - jira init, plus your Jira token in Keychain if you use jira-new
-     - cloud/kube/docker credentials
-     - local source checkouts such as ~/dev/Odin and Servo's crown tool
-EOF

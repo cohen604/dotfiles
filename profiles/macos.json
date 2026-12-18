@@ -1,0 +1,106 @@
+{
+  "default": ["desktop"],
+  "groups": {
+    "core": {
+      "packages": ["bash", "yq"]
+    },
+    "git": {
+      "packages": ["gh"]
+    },
+    "terminal": {
+      "casks": ["wezterm@nightly", "font-iosevka-term-nerd-font"]
+    },
+    "editor": {
+      "casks": ["zed", "font-iosevka-nerd-font"]
+    },
+    "ai": {
+      "casks": ["codex", "claude-code"]
+    },
+    "build": {
+      "packages": ["automake", "clang-format", "make", "tree-sitter"]
+    },
+    "rust": {
+      "packages": ["rustup"]
+    },
+    "desktop": {
+      "taps": ["nikitabobko/tap"],
+      "casks": ["nikitabobko/tap/aerospace"],
+      "stow": ["aerospace"]
+    },
+    "browsers": {
+      "casks": ["firefox", "google-chrome"]
+    },
+    "containers": {
+      "packages": [
+        "colima",
+        "docker",
+        "docker-buildx",
+        "buildkit",
+        "dive",
+        "lima-additional-guestagents"
+      ]
+    },
+    "utilities": {
+      "casks": ["keepassxc", "localsend", "maccy"]
+    },
+    "database": {
+      "casks": ["dbeaver-community"]
+    },
+    "kubernetes": {
+      "taps": ["derailed/k9s", "metalbear-co/mirrord"],
+      "packages": [
+        "argocd",
+        "helm",
+        "krew",
+        "kubectx",
+        "kubent",
+        "kubernetes-cli",
+        "kustomize",
+        "stern",
+        "derailed/k9s/k9s",
+        "metalbear-co/mirrord/mirrord"
+      ],
+      "krew": ["neat"]
+    },
+    "cloud": {
+      "taps": ["hashicorp/tap", "temporalio/brew"],
+      "packages": ["tfenv", "hashicorp/tap/terraform", "temporalio/brew/tcld"]
+    },
+    "mac-extras": {
+      "taps": ["git-chglog/git-chglog", "peterldowns/tap"],
+      "packages": [
+        "act",
+        "btop",
+        "cmake-docs",
+        "deno",
+        "ffmpeg",
+        "fish",
+        "go",
+        "graphviz",
+        "grpcurl",
+        "hidapi",
+        "hledger",
+        "jira-cli",
+        "kanata",
+        "llvm",
+        "lld",
+        "mlx",
+        "mole",
+        "nvm",
+        "parallel",
+        "pint",
+        "poetry",
+        "prometheus",
+        "qemu",
+        "webpack",
+        "yarn",
+        "yazi",
+        "zrok",
+        "peterldowns/tap/localias"
+      ],
+      "casks": ["mitmproxy"],
+      "go": ["github.com/google/pprof"],
+      "npm": ["corepack"]
+    }
+  }
+}

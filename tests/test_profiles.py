@@ -1,0 +1,130 @@
+import os
+import shutil
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import call, patch
+
+from scripts import profile
+
+
+class ProfileTests(unittest.TestCase):
+    def test_macos_defaults(self):
+        _, items = profile.resolve("macos", [])
+        self.assertIn("git", items["packages"])
+        self.assertIn("nvim", items["stow"])
+        self.assertIn("aerospace", items["stow"])
+        self.assertNotIn("zsh", items["stow"])
+        self.assertNotIn("sheldon", items["packages"])
+
+    def test_cachyos_defaults(self):
+        _, items = profile.resolve("cachyos", [])
+        for name in ["git", "sheldon", "podman", "firefox", "dolphin"]:
+            self.assertIn(name, items["packages"])
+        self.assertIn("google-chrome", items["aur"])
+        self.assertNotIn("docker", items["packages"])
+        self.assertIn("nvim", items["stow"])
+        self.assertIn("zsh", items["stow"])
+        self.assertNotIn("aerospace", items["stow"])
+
+    def test_explicit_groups_replace_defaults(self):
+        _, items = profile.resolve("macos", ["browsers"])
+        self.assertEqual(items, {"casks": ["firefox", "google-chrome"]})
+
+    def test_duplicates_keep_their_first_position(self):
+        groups, items = profile.resolve("cachyos", ["go", "javascript", "go"])
+        self.assertEqual(groups, ["go", "javascript"])
+        self.assertEqual(items["packages"], ["mise", "pnpm"])
+
+    def test_unknown_group_is_rejected(self):
+        with self.assertRaisesRegex(SystemExit, "mac-extras"):
+            profile.resolve("cachyos", ["mac-extras"])
+
+    @unittest.skipUnless(shutil.which("brew"), "Homebrew is unavailable")
+    def test_brew_selects_only_browsers(self):
+        env = os.environ.copy()
+        env["HOMEBREW_DOTFILES_GROUPS"] = "browsers"
+        env["HOMEBREW_NO_AUTO_UPDATE"] = "1"
+        env["HOMEBREW_NO_ANALYTICS"] = "1"
+        names = subprocess.check_output(
+            ["brew", "bundle", "list", "--all", "--file", profile.ROOT / "Brewfile"],
+            env=env,
+            text=True,
+        )
+        self.assertCountEqual(names.splitlines(), ["firefox", "google-chrome"])
+
+
+class StowTests(unittest.TestCase):
+    def setUp(self):
+        home = TemporaryDirectory()
+        self.addCleanup(home.cleanup)
+        self.root = Path(home.name)
+        self.zshrc = self.root / ".zshrc"
+        self.plugins = self.root / ".config/sheldon/plugins.toml"
+
+    def preview_shell(self, target):
+        return subprocess.run(
+            [sys.executable, profile.__file__, "check-stow", "--profile", target, "shell"],
+            env=dict(os.environ, HOME=str(self.root)),
+            capture_output=True,
+            text=True,
+        )
+
+    def link_shell_twice(self, target):
+        _, items = profile.resolve(target, ["shell"])
+        with patch.dict(os.environ, HOME=str(self.root)):
+            profile.stow(items["stow"], dry_run=False)
+            profile.stow(items["stow"], dry_run=False)
+
+        self.assertTrue((self.root / ".config/starship.toml").is_symlink())
+
+    def test_macos_preserves_existing_shell(self):
+        self.zshrc.write_text("existing shell\n")
+        preview = self.preview_shell("macos")
+        self.assertEqual(preview.returncode, 0, preview.stderr)
+        self.assertEqual(list(self.root.iterdir()), [self.zshrc])
+
+        self.link_shell_twice("macos")
+        self.assertFalse(self.plugins.exists())
+        self.assertFalse(self.zshrc.is_symlink())
+        self.assertEqual(self.zshrc.read_text(), "existing shell\n")
+
+    def test_cachyos_reports_conflict_without_writing(self):
+        self.zshrc.write_text("existing shell\n")
+        preview = self.preview_shell("cachyos")
+        self.assertNotEqual(preview.returncode, 0)
+        self.assertIn(".zshrc", preview.stderr)
+        self.assertEqual(list(self.root.iterdir()), [self.zshrc])
+        self.assertEqual(self.zshrc.read_text(), "existing shell\n")
+
+    def test_cachyos_links_zsh_and_sheldon(self):
+        self.link_shell_twice("cachyos")
+        self.assertTrue(self.zshrc.is_symlink())
+        self.assertTrue(self.plugins.is_symlink())
+
+
+class LinuxInstallTests(unittest.TestCase):
+    def setUp(self):
+        _, self.browsers = profile.resolve("cachyos", ["browsers"])
+
+    @patch("subprocess.run")
+    def test_prefers_pacman_for_chrome(self, run):
+        run.return_value.returncode = 0
+        profile.install_linux(self.browsers)
+        run.assert_called_with(
+            ["sudo", "pacman", "-S", "--needed", "firefox", "google-chrome"],
+            check=True,
+        )
+
+    @patch("shutil.which", return_value="/usr/bin/paru")
+    @patch("subprocess.run")
+    def test_falls_back_to_paru(self, run, which):
+        run.return_value.returncode = 1
+        profile.install_linux(self.browsers)
+        which.assert_called_once_with("paru")
+        run.assert_has_calls([
+            call(["sudo", "pacman", "-S", "--needed", "firefox"], check=True),
+            call(["paru", "-S", "--needed", "google-chrome"], check=True),
+        ])

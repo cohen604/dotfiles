@@ -1,0 +1,38 @@
+{
+  "default": ["core", "git", "shell", "terminal", "editor", "ai", "build"],
+  "groups": {
+    "core": {
+      "packages": ["stow", "just", "curl", "wget", "jq", "tree", "rsync", "fzf"]
+    },
+    "git": {
+      "packages": ["git", "git-lfs", "lazygit"]
+    },
+    "shell": {
+      "packages": ["zsh", "starship", "atuin", "bat", "eza", "fd", "ripgrep"],
+      "stow": ["starship"]
+    },
+    "terminal": {
+      "packages": ["zellij"],
+      "stow": ["wezterm", "zellij"]
+    },
+    "editor": {
+      "packages": ["neovim"],
+      "stow": ["nvim"]
+    },
+    "build": {
+      "packages": ["cmake", "ninja", "pkgconf"]
+    },
+    "javascript": {
+      "packages": ["mise", "pnpm"]
+    },
+    "python": {
+      "packages": ["uv", "ruff"]
+    },
+    "go": {
+      "packages": ["mise"]
+    },
+    "utilities": {
+      "packages": ["syncthing"]
+    }
+  }
+}

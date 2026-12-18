@@ -16,28 +16,8 @@ path_prepend \
   "$HOME/.deno/bin"
 
 export EDITOR="nvim"
-export ZSH="$HOME/.oh-my-zsh"
-export NVM_DIR="$HOME/.nvm"
 
-if [[ -d "$HOME/.docker/completions" ]]; then
-  fpath=("$HOME/.docker/completions" $fpath)
-fi
-
-if [[ -r "$ZSH/oh-my-zsh.sh" ]]; then
-  plugins=(git)
-  source "$ZSH/oh-my-zsh.sh"
-fi
-
-if command -v brew >/dev/null 2>&1; then
-  nvm_prefix="$(brew --prefix nvm 2>/dev/null)"
-  if [[ -n "$nvm_prefix" ]]; then
-    [[ -s "$nvm_prefix/nvm.sh" ]] && . "$nvm_prefix/nvm.sh"
-    [[ -s "$nvm_prefix/etc/bash_completion.d/nvm" ]] && . "$nvm_prefix/etc/bash_completion.d/nvm"
-  fi
-  unset nvm_prefix
-fi
-
-if command -v sheldon >/dev/null 2>&1; then
+if [[ "$OSTYPE" == linux* ]] && command -v sheldon >/dev/null 2>&1; then
   eval "$(sheldon source)"
 fi
 
@@ -49,33 +29,32 @@ fi
 command -v nvim >/dev/null 2>&1 && alias vim='nvim'
 alias siz='source ~/.zshrc'
 alias viz='vim ~/.zshrc'
-command -v eza >/dev/null 2>&1 && alias ls='eza --icons'
-command -v eza >/dev/null 2>&1 && alias ll='eza -l --icons --git'
+command -v fd >/dev/null 2>&1 && alias f='fd'
+if command -v eza >/dev/null 2>&1; then
+  alias ls='eza --icons'
+  alias ll='eza -l --icons --git'
+fi
 command -v bat >/dev/null 2>&1 && alias cat='bat'
 command -v rg >/dev/null 2>&1 && alias grep='rg'
 command -v pnpm >/dev/null 2>&1 && alias npm='pnpm'
 
-alias 'gsm'='git switch main'
-alias 'gp'='git pull'
-alias 'gpp'='git push'
-alias 'gca'='git commit --amend'
-alias 'grm'='git rebase -i origin/main'
+alias gst='git status'
+alias gc='git commit'
+alias gsm='git switch main'
+alias gp='git pull'
+alias gpp='git push'
+alias gca='git commit --amend'
+alias grm='git rebase -i origin/main'
 
 if command -v atuin >/dev/null 2>&1; then
   eval "$(atuin init zsh)"
 fi
 
-# eval "$(zoxide init zsh)"
-
 if command -v starship >/dev/null 2>&1; then
   eval "$(starship init zsh)"
 fi
 
-if [[ "$OSTYPE" == darwin* ]]; then
-  export PNPM_HOME="${PNPM_HOME:-$HOME/Library/pnpm}"
-else
-  export PNPM_HOME="${PNPM_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/pnpm}"
-fi
+export PNPM_HOME="${PNPM_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/pnpm}"
 path_prepend "$PNPM_HOME" "$PNPM_HOME/bin"
 
 if [[ -r "$HOME/.config/dotfiles-local/shell.zsh" ]]; then
