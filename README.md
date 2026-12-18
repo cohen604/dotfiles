@@ -74,13 +74,15 @@ If both devices show group `kanata`, run
 Press left Ctrl+Space+Esc to stop remapping.
 To disable it, run `systemctl --user disable --now kanata-k70.service`.
 
-## Hyprland
+## Window shortcuts
 
 Run `just stow hyprland` on CachyOS. Add `require("dotfiles")` last in
 `~/.config/hypr/hyprland.lua`. Run `hyprctl reload` and `hyprctl configerrors`.
 Remove that line and reload to undo. Keep the CachyOS Noctalia files in place.
 
-Use left Win on the K70 for these shortcuts after enabling Kanata.
+Use left Win on the K70 with Kanata, or Option on the Mac.
+On macOS, set Option+Space in Alfred and Option+Shift+V in your clipboard app.
+AeroSpace uses accordion layouts for W and S.
 
 | Keys | Action |
 | --- | --- |
@@ -93,7 +95,7 @@ Use left Win on the K70 for these shortcuts after enabling Kanata.
 | Shift+C | Reload |
 | C, Shift+V, Shift+B | Calculator, clipboard history, browser |
 
-Physical left Alt sends Super. C/V/S/T/W are available to apps.
+On the K70, physical left Alt sends Super. C/V/S/T/W are available to apps.
 Super+Ctrl+S toggles the scratchpad. Win+Alt+G toggles passthrough mode.
 
 The overlay requests 10-bit color on CachyOS's `MONITOR1` (all unmatched
