@@ -55,6 +55,18 @@ hl.define_submap("resize", function()
     bind("Return", d.submap("reset"))
 end)
 
+-- Kanata sends F13 to enter gaming mode and F14 to leave it. Use keycodes
+-- because XKB can translate these function keys into media keys.
+local function bindMode(code, submap, message)
+    bind("SUPER + ALT + code:" .. code, function()
+        hl.dispatch(d.submap(submap))
+        hl.notification.create({ text = message, timeout = 1200 })
+    end, { submap_universal = true, dont_inhibit = true })
+end
+bindMode(191, "passthrough", "Gaming mode")
+bindMode(192, "reset", "Desktop mode")
+
+-- Keep passthrough available on keyboards without Kanata.
 local passthrough = "SUPER + ALT + G"
 bind(passthrough, d.submap("passthrough"))
 hl.define_submap("passthrough", function()

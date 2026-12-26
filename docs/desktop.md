@@ -1,7 +1,7 @@
 # Corsair K70 on CachyOS
 
-Left Alt sends Super (Cmd), left Win sends Alt, and Caps Lock sends Esc.
-Esc, Ctrl, Shift and right Alt keep their usual behavior.
+In desktop mode, left Alt sends Super (Cmd) and left Win sends Alt.
+Caps Lock sends Esc in both desktop and gaming modes.
 
 The optional `keyboard` group uses a user service. Members of the `kanata`
 group can read the K70 and send virtual input.
@@ -50,7 +50,21 @@ AeroSpace uses accordion layouts for W and S.
 | C, Shift+V, Shift+B | Calculator, clipboard history, browser |
 
 On the K70, physical left Alt sends Super. C/V/S/T/W are available to apps.
-Super+Ctrl+S toggles the scratchpad. Win+Alt+G toggles passthrough mode.
+Super+Ctrl+S toggles the scratchpad.
+
+## Gaming mode
+
+Press **Left Win+Left Alt+G** on the K70 and release all three keys.
+Hyprland shows the selected mode briefly.
+
+- **Gaming mode** restores left Alt and left Win to their labeled functions.
+  Hyprland passes shortcuts such as Alt+1 and Alt+Q through to the game.
+- Press the same keys again for **Desktop mode** to restore the swap and
+  window shortcuts.
+
+Both modes use the same running Kanata service. When upgrading from the
+old config, reload Hyprland and run `systemctl --user restart kanata-k70.service`
+once. On keyboards without Kanata, Win+Alt+G only toggles Hyprland passthrough.
 
 ## LG ultrawide
 

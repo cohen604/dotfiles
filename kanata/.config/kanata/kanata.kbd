@@ -5,8 +5,22 @@
 )
 
 (defsrc)
+
+;; Win+Alt+G sends Hyprland a distinct key for each destination mode.
+(defvar game-chord ((and (or lmet rmet) (or lalt ralt) (not lsft rsft lctl rctl))))
+
 (deflayermap (base)
   caps esc
   lmet lalt
   lalt lmet
+  g (switch
+    $game-chord (multi (layer-switch gaming) f13) break
+    () g break)
+)
+
+(deflayermap (gaming)
+  caps esc
+  g (switch
+    $game-chord (multi (layer-switch base) f14) break
+    () g break)
 )
