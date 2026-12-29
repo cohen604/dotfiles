@@ -37,6 +37,10 @@
     "hyprland": {
       "stow": ["hyprland"]
     },
+    "hyprland-games": {
+      "packages": ["power-profiles-daemon"],
+      "stow": ["hyprland-games"]
+    },
     "keyboard": {
       "aur": ["kanata"],
       "stow": ["kanata"]

@@ -1,0 +1,7 @@
+[Unit]
+Description=Hold the performance profile while a game window is open
+PartOf=graphical-session.target
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/powerprofilesctl launch --profile performance --appid hyprland-game-performance --reason "Game running in Hyprland" -- /usr/bin/sleep infinity

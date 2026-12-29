@@ -25,7 +25,7 @@ To disable it, run `systemctl --user disable --now kanata-k70.service`.
 ## Window shortcuts
 
 Use the existing CachyOS Noctalia v4 or v5 Lua configuration.
-Run `just stow hyprland`. Add `require("dotfiles")` last in
+Run `just stow hyprland`. Add `require("dotfiles")` in
 `~/.config/hypr/hyprland.lua`, after the CachyOS modules.
 
 ```sh
@@ -65,6 +65,33 @@ Hyprland shows the selected mode briefly.
 Both modes use the same running Kanata service. When upgrading from the
 old config, reload Hyprland and run `systemctl --user restart kanata-k70.service`
 once. On keyboards without Kanata, Win+Alt+G only toggles Hyprland passthrough.
+
+## Automatic game settings
+
+The optional `hyprland-games` group works independently of Win+Alt+G.
+
+- Guild Wars 2 uses a software cursor with direct scanout off while focused
+  to prevent flicker on hover. Switching away or closing it restores both settings.
+- Steam games, Gamescope, Guild Wars 2, WoW, WoW Classic and windows marked
+  as games share one performance profile hold. Closing the last game releases
+  it. Check for a `performance` profile with `powerprofilesctl list`.
+- The LG UltraGear uses fullscreen VRR and 10-bit sRGB. Hyprland switches
+  to HDR when fullscreen content requests it.
+
+Run `just check-stow cachyos hyprland-games` first. If you already have local
+copies of the two Lua modules or the user service, compare them with
+`hyprland-games/.config/` and move the originals aside before linking.
+
+```sh
+just bootstrap hyprland-games
+systemctl --user daemon-reload
+```
+
+Add `require("games")` after `require("dotfiles")` in
+`~/.config/hypr/hyprland.lua`. This replaces separate imports of
+`config.game-performance` and `config.gw2-cursor` and any duplicate
+UltraGear and `cm_auto_hdr` overrides. Verify and reload as above.
+Hyprland starts and stops `hyprland-game-performance.service` on demand.
 
 ## LG ultrawide
 

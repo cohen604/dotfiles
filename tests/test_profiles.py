@@ -135,6 +135,22 @@ class StowTests(unittest.TestCase):
         self.assertEqual(main.read_text(), 'require("config.binds")\n')
         self.assertTrue((hypr / "dotfiles.lua").is_symlink())
 
+    def test_hyprland_games_are_optional(self):
+        _, defaults = profile.resolve("cachyos", [])
+        self.assertNotIn("hyprland-games", defaults["stow"])
+        _, base = profile.resolve("cachyos", ["hyprland"])
+        self.assertNotIn("hyprland-games", base["stow"])
+        _, items = profile.resolve("cachyos", ["hyprland-games"])
+        self.assertIn("power-profiles-daemon", items["packages"])
+        with patch.dict(os.environ, HOME=str(self.root)):
+            profile.stow(items["stow"], dry_run=False)
+
+        config = self.root / ".config"
+        for module in ["games.lua", "config/game-performance.lua", "config/gw2-cursor.lua"]:
+            self.assertTrue((config / "hypr" / module).is_symlink())
+        self.assertTrue((config / "systemd/user/hyprland-game-performance.service").is_symlink())
+        self.assertFalse((config / "systemd/user/default.target.wants").exists())
+
     def test_shared_terminal_and_editor(self):
         _, items = profile.resolve("cachyos", ["terminal", "editor"])
         with patch.dict(os.environ, HOME=str(self.root)):
