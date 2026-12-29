@@ -52,6 +52,10 @@ AeroSpace uses accordion layouts for W and S.
 On the K70, physical left Alt sends Super. C/V/S/T/W are available to apps.
 Super+Ctrl+S toggles the scratchpad.
 
+In Hyprland desktop mode, use **Alt+2** for workspace 2 and **Alt+G** to
+return to the `gaming` workspace where CachyOS puts fullscreen Steam games.
+On the remapped K70, press **Left Win+2** and **Left Win+G**.
+
 ## Gaming mode
 
 Press **Left Win+Left Alt+G** on the K70 and release all three keys.

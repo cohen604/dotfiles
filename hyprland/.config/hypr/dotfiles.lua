@@ -31,6 +31,7 @@ for workspace = 1, 10 do
     bind("ALT + " .. key, d.focus({ workspace = workspace }))
     bind("ALT + SHIFT + " .. key, d.window.move({ workspace = workspace, follow = false }))
 end
+bind("ALT + G", d.focus({ workspace = "name:gaming" }))
 
 hl.config({ dwindle = { preserve_split = true } })
 bind("ALT + B", d.layout("preselect r"))
