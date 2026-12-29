@@ -5,7 +5,7 @@ hl.config({ render = { cm_auto_hdr = 1 } })
 -- so enable VRR for all fullscreen windows on the UltraGear.
 hl.monitor({
     output   = "desc:LG Electronics LG ULTRAGEAR",
-    mode     = "preferred",
+    mode     = "highres", -- Fastest rate at full resolution, even with two preferred modes.
     position = "auto",
     scale    = "auto",
     vrr      = 2,

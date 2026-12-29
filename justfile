@@ -36,7 +36,7 @@ stow +groups:
 test:
     @python3 -B -m unittest discover -s tests
 
-# Check the active 3440x1440 display and color depth.
+# Check the ultrawide's refresh rate, color depth and VRR status.
 display:
     @python3 -B scripts/display.py
 

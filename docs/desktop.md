@@ -99,7 +99,14 @@ Hyprland starts and stops `hyprland-game-performance.service` on demand.
 
 ## LG ultrawide
 
-The overlay requests 10-bit color on CachyOS's `MONITOR1` (all unmatched
-outputs if unset). Run `just display` after reloading. If the format stays
-8-bit, try a lower advertised 3440x1440 refresh rate in `config/monitors.lua`.
-No refresh rate or HDR mode is forced.
+The base overlay requests 10-bit color on CachyOS's `MONITOR1` (all unmatched
+outputs if unset). The `hyprland-games` rule matches the LG by description
+so it follows the display across ports. It uses `highres` to choose the
+fastest rate at full resolution. On DisplayPort this UltraGear advertises
+both 60 and 143.92 Hz as preferred at 3440×1440.
+
+Run `just display` on the desktop after reloading. Expect 3440×1440 at
+143.92 Hz and a 10-bit format such as `XRGB2101010` on DisplayPort.
+VRR normally shows as inactive until a window goes fullscreen.
+If the fastest mode is missing, check `hyprctl monitors` and the monitor's
+input settings. HDMI can offer different rates.
